@@ -1,0 +1,10 @@
+// use prisma-8
+model User {
+  id        String             @onCreate(uuid())
+  email     String             @unique
+  name      String
+  password  String
+  active    Boolean            @default(true)
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}

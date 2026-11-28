@@ -14,5 +14,7 @@ app.listen(4000, () => {
 // routes
 
 import authRoutes from "./routes/auth.route.ts"
+import seedRoutes from "./routes/seed.route.ts"
 
 app.use("/api/auth", authRoutes)
+app.use("/api/", seedRoutes)
