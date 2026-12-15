@@ -1,26 +1,34 @@
-import type { Request, Response } from "express";
-import { seedService } from "../services/seed.service";
+
+import type { Request, Response } from "express"
+import { seedService } from "../services/seed.service"
 
 export const seedController = async (req: Request, res: Response) => {
 
+    // Este endpoint solo debe estar disponible en desarrollo.
+    if (process.env.NODE_ENV === "production") {
+        return res.status(404).json({
+            ok: false,
+            message: "Endpoint not found"
+        })
+    }
+
     try {
 
-        const created = await seedService()
+        const result = await seedService()
 
-        if (!created) return
-
-        res.status(201).json({
+        return res.status(200).json({
             ok: true,
-            message: "seed executed",
-            data: { ...created }
+            message: "Seed executed successfully",
+            data: result
         })
 
     } catch (error) {
 
-        res.status(500).json({
+        console.error("Seed error:", error)
+
+        return res.status(500).json({
             ok: false,
-            message: "Something went wrong"
+            message: "An error occurred while executing the seed"
         })
-        console.log(error)
     }
 }
