@@ -3,6 +3,6 @@ import { seedController } from "../controllers/seed.controller"
 
 const router = Router()
 
-router.get(("/seed"), [], seedController)
+router.post("/seed", seedController)
 
 export default router
