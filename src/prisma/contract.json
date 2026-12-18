@@ -4004,6 +4004,16 @@
                   }
                 }
               },
+              "codigo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
               "creado_en": {
                 "nullable": false,
                 "type": {
@@ -4066,6 +4076,9 @@
                 },
                 "actualizado_en": {
                   "column": "actualizado_en"
+                },
+                "codigo": {
+                  "column": "codigo"
                 },
                 "creado_en": {
                   "column": "creado_en"
@@ -7627,6 +7640,14 @@
                     "precision": 6
                   }
                 },
+                "codigo": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
                 "creado_en": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -7676,6 +7697,11 @@
                 {
                   "columns": [
                     "nombre_rol"
+                  ]
+                },
+                {
+                  "columns": [
+                    "codigo"
                   ]
                 }
               ]
@@ -8224,7 +8250,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6a4c384830b97d6c732f40462aef26342fff55eedac3fe5cecb0f5ede93c5280"
+    "storageHash": "4e0c6ef7294ce04ee70180b28030864646f58e6d6719d0390c3c38f346705778"
   },
   "execution": {
     "executionHash": "c724fe61aa473e09084594bba46cd874f83de7e5469a39377febb6faba1b5986",

@@ -77,35 +77,35 @@ export const seedService = async () => {
             apellidos: "Perez",
             correo: "admin@capstyle.test",
             password: "Admin123!",
-            rol: "administrador"
+            rol: "ADMIN"
         },
         {
             nombres: "Carlos",
             apellidos: "Rodriguez",
             correo: "empleado@capstyle.test",
             password: "Empleado123!",
-            rol: "empleado"
+            rol: "VENTAS"
         },
         {
             nombres: "Maria",
             apellidos: "Garcia",
             correo: "maria@capstyle.test",
             password: "Cliente123!",
-            rol: "cliente"
+            rol: "CLIENTE"
         },
         {
             nombres: "Juan",
             apellidos: "Martinez",
             correo: "juan@capstyle.test",
             password: "Cliente123!",
-            rol: "cliente"
+            rol: "CLIENTE"
         },
         {
             nombres: "Laura",
             apellidos: "Sanchez",
             correo: "laura@capstyle.test",
             password: "Cliente123!",
-            rol: "cliente"
+            rol: "CLIENTE"
         }
     ]
 
@@ -126,55 +126,56 @@ export const seedService = async () => {
         // 1. ROLES
         // ==================================================
 
-        const roleAdmin = await tx.orm.public.Role.upsert({
-            create: {
-                nombre_rol: "administrador",
-                descripcion: "Control total del sistema",
-                activo: true
+        const rolesSeed = [
+            {
+                nombre_rol: "Cliente",
+                codigo: "CLIENTE",
+                descripcion: "Cliente de la plataforma"
             },
-            update: {
-                descripcion: "Control total del sistema",
-                activo: true
+            {
+                nombre_rol: "Ventas",
+                codigo: "VENTAS",
+                descripcion: "Gestiona clientes y cotizaciones"
             },
-            conflictOn: {
-                nombre_rol: "administrador"
+            {
+                nombre_rol: "Diseño",
+                codigo: "DISENO",
+                descripcion: "Gestiona y revisa diseños personalizados"
+            },
+            {
+                nombre_rol: "Producción",
+                codigo: "PRODUCCION",
+                descripcion: "Gestiona la fabricación y personalización de productos"
+            },
+            {
+                nombre_rol: "Administrador",
+                codigo: "ADMIN",
+                descripcion: "Control total del sistema"
             }
-        })
+        ]
 
-        const roleEmployee = await tx.orm.public.Role.upsert({
-            create: {
-                nombre_rol: "empleado",
-                descripcion: "Gestion de operaciones",
-                activo: true
-            },
-            update: {
-                descripcion: "Gestion de operaciones",
-                activo: true
-            },
-            conflictOn: {
-                nombre_rol: "empleado"
-            }
-        })
+        const roleIds: Record<string, number> = {}
 
-        const roleCustomer = await tx.orm.public.Role.upsert({
-            create: {
-                nombre_rol: "cliente",
-                descripcion: "Cliente de la plataforma",
-                activo: true
-            },
-            update: {
-                descripcion: "Cliente de la plataforma",
-                activo: true
-            },
-            conflictOn: {
-                nombre_rol: "cliente"
-            }
-        })
+        for (const role of rolesSeed) {
 
-        const roleIds = {
-            administrador: roleAdmin.id_rol,
-            empleado: roleEmployee.id_rol,
-            cliente: roleCustomer.id_rol
+            const savedRole = await tx.orm.public.Role.upsert({
+                create: {
+                    nombre_rol: role.nombre_rol,
+                    codigo: role.codigo,
+                    descripcion: role.descripcion,
+                    activo: true
+                },
+                update: {
+                    nombre_rol: role.nombre_rol,
+                    descripcion: role.descripcion,
+                    activo: true
+                },
+                conflictOn: {
+                    codigo: role.codigo
+                }
+            })
+
+            roleIds[role.codigo] = savedRole.id_rol
         }
 
         // ==================================================
@@ -185,9 +186,11 @@ export const seedService = async () => {
 
         for (const user of usersWithHash) {
 
-            const id_rol = roleIds[
-                user.rol as keyof typeof roleIds
-            ]
+            const id_rol = roleIds[user.rol]
+
+            if (id_rol === undefined) {
+                throw new Error(`Rol no encontrado: ${user.rol}`)
+            }
 
             const savedUser = await tx.orm.public.User.upsert({
                 create: {
@@ -1639,7 +1642,7 @@ export const seedService = async () => {
         // ==================================================
 
         return {
-            roles: 3,
+            roles: rolesSeed.length,
             usuarios: users.length,
             direcciones: 3,
             categorias: 3,
