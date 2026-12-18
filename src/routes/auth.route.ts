@@ -21,22 +21,35 @@ router.post("/login", [
 
 router.post("/register", [
 
-    check("name", "El nombre es obligatio")
+    check("nombres", "Los nombres son obligatorios")
         .notEmpty()
-        .isLength({ min: 4, max: 20 })
-        .withMessage("El nombre debe tener entre 4 y 20 caracteres"),
+        .isLength({ min: 2, max: 50 })
+        .withMessage("Los nombres deben tener entre 2 y 50 caracteres")
+        .trim(),
 
-    check("email", "El correo electrónico es obligatorio")
+    check("apellidos", "Los apellidos son obligatorios")
+        .notEmpty()
+        .isLength({ min: 2, max: 50 })
+        .withMessage("Los apellidos deben tener entre 2 y 50 caracteres")
+        .trim(),
+
+    check("correo", "El correo electrónico es obligatorio")
         .notEmpty()
         .isEmail()
         .withMessage("El correo electrónico no es válido")
         .isLength({ max: 100 })
-        .withMessage("El correo electrónico debe contener menos de 100 caracteres"),
+        .withMessage("El correo electrónico no puede superar los 100 caracteres")
+        .normalizeEmail(),
 
-    check("password", "La contraseña es obligatoria")
+    check("contrasena", "La contraseña es obligatoria")
         .notEmpty()
-        .isLength({ min: 6, max: 16 })
-        .withMessage("La contraseña debe tener entre 6 y 16 caracteres"),
+        .isLength({ min: 8, max: 50 })
+        .withMessage("La contraseña debe tener entre 8 y 50 caracteres"),
+
+    check("telefono", "El teléfono es obligatorio")
+        .notEmpty()
+        .isMobilePhone("any")
+        .withMessage("El teléfono no es válido"),
 
     expressValidator
 

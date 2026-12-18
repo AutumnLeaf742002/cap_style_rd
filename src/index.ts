@@ -15,6 +15,9 @@ app.listen(4000, () => {
 
 import authRoutes from "./routes/auth.route.ts"
 import seedRoutes from "./routes/seed.route.ts"
+import { errorHandler } from './middlewares/error-handler.middleware.ts';
 
 app.use("/api/auth", authRoutes)
 app.use("/api/", seedRoutes)
+
+app.use(errorHandler)

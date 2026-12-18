@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6a4c384830b97d6c732f40462aef26342fff55eedac3fe5cecb0f5ede93c5280'>;
+  StorageHashBase<'4e0c6ef7294ce04ee70180b28030864646f58e6d6719d0390c3c38f346705778'>;
 export type ExecutionHash =
   ExecutionHashBase<'c724fe61aa473e09084594bba46cd874f83de7e5469a39377febb6faba1b5986'>;
 export type ProfileHash =
@@ -667,6 +667,7 @@ export namespace Models {
   export type public_Role = {
     activo: FieldOutputTypes['public']['Role']['activo'];
     actualizado_en: FieldOutputTypes['public']['Role']['actualizado_en'];
+    codigo: FieldOutputTypes['public']['Role']['codigo'];
     creado_en: FieldOutputTypes['public']['Role']['creado_en'];
     descripcion: FieldOutputTypes['public']['Role']['descripcion'];
     id_rol: FieldOutputTypes['public']['Role']['id_rol'];
@@ -3239,6 +3240,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
+                readonly codigo: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 20 };
+                  readonly many: false;
+                };
                 readonly creado_en: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -3273,7 +3281,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id_rol'] };
-              uniques: readonly [{ readonly columns: readonly ['nombre_rol'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['nombre_rol'] },
+                { readonly columns: readonly ['codigo'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -6400,6 +6411,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
+              readonly codigo: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
               readonly creado_en: {
                 readonly nullable: false;
                 readonly type: {
@@ -6445,6 +6464,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly activo: { readonly column: 'activo' };
                 readonly actualizado_en: { readonly column: 'actualizado_en' };
+                readonly codigo: { readonly column: 'codigo' };
                 readonly creado_en: { readonly column: 'creado_en' };
                 readonly descripcion: { readonly column: 'descripcion' };
                 readonly id_rol: { readonly column: 'id_rol' };

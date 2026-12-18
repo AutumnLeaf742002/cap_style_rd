@@ -1,44 +1,43 @@
-
 // use prisma-8
 
 // ==========================================
 // 1. SEGURIDAD
 // ==========================================
-
 model Role {
-  id_rol         Int2     @id @default(autoincrement())
-  nombre_rol     Varchar(30) @unique
+  id_rol         Int2                   @id @default(autoincrement())
+  nombre_rol     Varchar(30)            @unique
+  codigo         Varchar(20)            @unique
   descripcion    Varchar(150)?
-  activo         Boolean  @default(true)
+  activo         Boolean                @default(true)
   creado_en      DateTime(precision: 6) @default(now())
   actualizado_en DateTime(precision: 6) @default(now()) @onUpdate(now())
 
-  usuarios User[]
+  usuarios       User[]
 
   @@map("roles")
 }
 
 model User {
-  id_usuario        BigInt   @id @default(autoincrement())
-  id_rol            Int2
-  nombres           Varchar(60)
-  apellidos         Varchar(60)
-  correo            Varchar(120) @unique
-  hash_contrasena   Varchar(255)
-  telefono          Varchar(20)?
-  estado_cuenta     Varchar(20) @default("pendiente")
-  correo_verificado Boolean  @default(false)
-  ultimo_acceso     DateTime(precision: 6)?
-  creado_en         DateTime(precision: 6) @default(now())
-  actualizado_en    DateTime(precision: 6) @default(now()) @onUpdate(now())
+  id_usuario             BigInt                  @id @default(autoincrement())
+  id_rol                 Int2
+  nombres                Varchar(60)
+  apellidos              Varchar(60)
+  correo                 Varchar(120)            @unique
+  hash_contrasena        Varchar(255)
+  telefono               Varchar(20)?
+  estado_cuenta          Varchar(20)             @default("pendiente")
+  correo_verificado      Boolean                 @default(false)
+  ultimo_acceso          DateTime(precision: 6)?
+  creado_en              DateTime(precision: 6)  @default(now())
+  actualizado_en         DateTime(precision: 6)  @default(now()) @onUpdate(now())
 
-  rol Role @relation(fields: [id_rol], references: [id_rol], onDelete: Restrict)
+  rol                    Role                    @relation(fields: [id_rol], references: [id_rol], onDelete: Restrict)
 
   direcciones            Address[]
-  disenos                CustomDesign[] @relation("DisenoPropietario")
-  disenos_aprobados      CustomDesign[] @relation("DisenoAprobador")
-  cotizaciones           Quote[] @relation("CotizacionCliente")
-  cotizaciones_creadas   Quote[] @relation("CotizacionCreador")
+  disenos                CustomDesign[]          @relation("DisenoPropietario")
+  disenos_aprobados      CustomDesign[]          @relation("DisenoAprobador")
+  cotizaciones           Quote[]                 @relation("CotizacionCliente")
+  cotizaciones_creadas   Quote[]                 @relation("CotizacionCreador")
   pedidos                Order[]
   historial_pedidos      OrderStatusHistory[]
   movimientos_inventario InventoryMovement[]
@@ -51,11 +50,10 @@ model User {
 // ==========================================
 // 2. DIRECCIONES
 // ==========================================
-
 model Address {
-  id_direccion     BigInt   @id @default(autoincrement())
+  id_direccion     BigInt                 @id @default(autoincrement())
   id_usuario       BigInt
-  alias            Varchar(40) @default("Principal")
+  alias            Varchar(40)            @default("Principal")
   destinatario     Varchar(120)
   telefono_entrega Varchar(20)
   provincia        Varchar(60)
@@ -64,14 +62,14 @@ model Address {
   calle_numero     Varchar(160)
   referencia       Varchar(200)?
   codigo_postal    Varchar(10)?
-  es_principal     Boolean  @default(false)
-  activo           Boolean  @default(true)
+  es_principal     Boolean                @default(false)
+  activo           Boolean                @default(true)
   creado_en        DateTime(precision: 6) @default(now())
   actualizado_en   DateTime(precision: 6) @default(now()) @onUpdate(now())
 
-  usuario User @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  usuario          User                   @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
 
-  pedidos Order[]
+  pedidos          Order[]
 
   @@map("direcciones")
 }
@@ -79,42 +77,41 @@ model Address {
 // ==========================================
 // 3. CATÁLOGO
 // ==========================================
-
 model Category {
-  id_categoria       BigInt   @id @default(autoincrement())
+  id_categoria       BigInt                 @id @default(autoincrement())
   id_categoria_padre BigInt?
-  nombre             Varchar(80) @unique
-  slug               Varchar(100) @unique
+  nombre             Varchar(80)            @unique
+  slug               Varchar(100)           @unique
   descripcion        Varchar(250)?
-  orden_visual       Int2     @default(0)
-  activo             Boolean  @default(true)
+  orden_visual       Int2                   @default(0)
+  activo             Boolean                @default(true)
   creado_en          DateTime(precision: 6) @default(now())
   actualizado_en     DateTime(precision: 6) @default(now()) @onUpdate(now())
 
-  categoria_padre Category?  @relation("CategoriaJerarquia", fields: [id_categoria_padre], references: [id_categoria], onDelete: Restrict)
-  subcategorias   Category[] @relation("CategoriaJerarquia")
+  categoria_padre    Category?              @relation("CategoriaJerarquia", fields: [id_categoria_padre], references: [id_categoria], onDelete: Restrict)
+  subcategorias      Category[]             @relation("CategoriaJerarquia")
 
-  productos Product[]
+  productos          Product[]
 
   @@map("categorias")
 }
 
 model Product {
-  id_producto      BigInt   @id @default(autoincrement())
-  id_categoria     BigInt
-  sku_base         Varchar(40) @unique
-  nombre           Varchar(120)
-  descripcion      String
-  marca            Varchar(80)?
-  material         Varchar(100)
-  precio_base      Decimal(precision: 12, scale: 2) @default(0)
-  costo_referencia Decimal(precision: 12, scale: 2)?
-  estado_producto  Varchar(20) @default("borrador")
-  activo           Boolean  @default(true)
-  creado_en        DateTime(precision: 6) @default(now())
-  actualizado_en   DateTime(precision: 6) @default(now()) @onUpdate(now())
+  id_producto              BigInt                            @id @default(autoincrement())
+  id_categoria             BigInt
+  sku_base                 Varchar(40)                       @unique
+  nombre                   Varchar(120)
+  descripcion              String
+  marca                    Varchar(80)?
+  material                 Varchar(100)
+  precio_base              Decimal(precision: 12, scale: 2)  @default(0)
+  costo_referencia         Decimal(precision: 12, scale: 2)?
+  estado_producto          Varchar(20)                       @default("borrador")
+  activo                   Boolean                           @default(true)
+  creado_en                DateTime(precision: 6)            @default(now())
+  actualizado_en           DateTime(precision: 6)            @default(now()) @onUpdate(now())
 
-  categoria Category @relation(fields: [id_categoria], references: [id_categoria], onDelete: Restrict)
+  categoria                Category                          @relation(fields: [id_categoria], references: [id_categoria], onDelete: Restrict)
 
   variantes                ProductVariant[]
   imagenes                 ProductImage[]
@@ -124,20 +121,20 @@ model Product {
 }
 
 model ProductVariant {
-  id_variante      BigInt   @id @default(autoincrement())
-  id_producto      BigInt
-  sku_variante     Varchar(50) @unique
-  color_nombre     Varchar(50)
-  color_hex        Char(7)?
-  talla            Varchar(20) @default("Ajustable")
-  tipo_ajuste      Varchar(40)?
-  precio_adicional Decimal(precision: 12, scale: 2) @default(0)
-  peso_gramos      Int?
-  activo           Boolean  @default(true)
-  creado_en        DateTime(precision: 6) @default(now())
-  actualizado_en   DateTime(precision: 6) @default(now()) @onUpdate(now())
+  id_variante         BigInt                           @id @default(autoincrement())
+  id_producto         BigInt
+  sku_variante        Varchar(50)                      @unique
+  color_nombre        Varchar(50)
+  color_hex           Char(7)?
+  talla               Varchar(20)                      @default("Ajustable")
+  tipo_ajuste         Varchar(40)?
+  precio_adicional    Decimal(precision: 12, scale: 2) @default(0)
+  peso_gramos         Int?
+  activo              Boolean                          @default(true)
+  creado_en           DateTime(precision: 6)           @default(now())
+  actualizado_en      DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  producto Product @relation(fields: [id_producto], references: [id_producto], onDelete: Restrict)
+  producto            Product                          @relation(fields: [id_producto], references: [id_producto], onDelete: Restrict)
 
   imagenes            ProductImage[]
   disenos             CustomDesign[]
@@ -149,18 +146,18 @@ model ProductVariant {
 }
 
 model ProductImage {
-  id_imagen         BigInt   @id @default(autoincrement())
+  id_imagen         BigInt                 @id @default(autoincrement())
   id_producto       BigInt
   id_variante       BigInt?
   url_archivo       Varchar(500)
   texto_alternativo Varchar(160)
-  orden_visual      Int2     @default(0)
-  es_principal      Boolean  @default(false)
-  activo            Boolean  @default(true)
+  orden_visual      Int2                   @default(0)
+  es_principal      Boolean                @default(false)
+  activo            Boolean                @default(true)
   creado_en         DateTime(precision: 6) @default(now())
 
-  producto Product @relation(fields: [id_producto], references: [id_producto], onDelete: Cascade)
-  variante ProductVariant? @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
+  producto          Product                @relation(fields: [id_producto], references: [id_producto], onDelete: Cascade)
+  variante          ProductVariant?        @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
 
   @@map("imagenes_producto")
 }
@@ -168,63 +165,62 @@ model ProductImage {
 // ==========================================
 // 4. PERSONALIZACIÓN
 // ==========================================
-
 model PersonalizationTechnique {
-  id_tecnica               BigInt   @id @default(autoincrement())
-  nombre                   Varchar(70) @unique
+  id_tecnica               BigInt                           @id @default(autoincrement())
+  nombre                   Varchar(70)                      @unique
   descripcion              Varchar(250)
   precio_base              Decimal(precision: 12, scale: 2) @default(0)
-  dias_adicionales         Int2     @default(0)
-  requiere_revision_manual Boolean  @default(true)
-  activo                   Boolean  @default(true)
-  creado_en                DateTime(precision: 6) @default(now())
-  actualizado_en           DateTime(precision: 6) @default(now()) @onUpdate(now())
+  dias_adicionales         Int2                             @default(0)
+  requiere_revision_manual Boolean                          @default(true)
+  activo                   Boolean                          @default(true)
+  creado_en                DateTime(precision: 6)           @default(now())
+  actualizado_en           DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  opciones PersonalizationOption[]
+  opciones                 PersonalizationOption[]
 
   @@map("tecnicas_personalizacion")
 }
 
 model PersonalizationZone {
-  id_zona          BigInt   @id @default(autoincrement())
-  nombre           Varchar(60) @unique
+  id_zona          BigInt                           @id @default(autoincrement())
+  nombre           Varchar(60)                      @unique
   descripcion      Varchar(200)?
   ancho_maximo     Decimal(precision: 6, scale: 2)
   alto_maximo      Decimal(precision: 6, scale: 2)
-  unidad_medida    Varchar(10) @default("cm")
+  unidad_medida    Varchar(10)                      @default("cm")
   precio_adicional Decimal(precision: 12, scale: 2) @default(0)
-  activo           Boolean  @default(true)
-  creado_en        DateTime(precision: 6) @default(now())
-  actualizado_en   DateTime(precision: 6) @default(now()) @onUpdate(now())
+  activo           Boolean                          @default(true)
+  creado_en        DateTime(precision: 6)           @default(now())
+  actualizado_en   DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  opciones PersonalizationOption[]
+  opciones         PersonalizationOption[]
 
   @@map("zonas_personalizacion")
 }
 
 model PersonalizationOption {
-  id_opcion       BigInt   @id @default(autoincrement())
+  id_opcion       BigInt                           @id @default(autoincrement())
   id_producto     BigInt
   id_tecnica      BigInt
   id_zona         BigInt
   precio_unitario Decimal(precision: 12, scale: 2) @default(0)
-  cantidad_minima Int      @default(1)
+  cantidad_minima Int                              @default(1)
   cantidad_maxima Int?
-  activo          Boolean  @default(true)
-  creado_en       DateTime(precision: 6) @default(now())
-  actualizado_en  DateTime(precision: 6) @default(now()) @onUpdate(now())
+  activo          Boolean                          @default(true)
+  creado_en       DateTime(precision: 6)           @default(now())
+  actualizado_en  DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  producto Product @relation(fields: [id_producto], references: [id_producto], onDelete: Restrict)
-  tecnica  PersonalizationTechnique @relation(fields: [id_tecnica], references: [id_tecnica], onDelete: Restrict)
-  zona     PersonalizationZone @relation(fields: [id_zona], references: [id_zona], onDelete: Restrict)
+  producto        Product                          @relation(fields: [id_producto], references: [id_producto], onDelete: Restrict)
+  tecnica         PersonalizationTechnique         @relation(fields: [id_tecnica], references: [id_tecnica], onDelete: Restrict)
+  zona            PersonalizationZone              @relation(fields: [id_zona], references: [id_zona], onDelete: Restrict)
 
-  disenos CustomDesign[]
+  disenos         CustomDesign[]
 
   @@map("opciones_personalizacion_producto")
 }
 
 model CustomDesign {
-  id_diseno           BigInt   @id @default(autoincrement())
+  id_diseno           BigInt                  @id @default(autoincrement())
   id_usuario          BigInt
   id_variante         BigInt
   id_opcion           BigInt
@@ -236,21 +232,21 @@ model CustomDesign {
   tipo_mime_arte      Varchar(50)?
   tamano_arte_bytes   BigInt?
   url_vista_previa    Varchar(500)?
-  estado_diseno       Varchar(25) @default("borrador")
+  estado_diseno       Varchar(25)             @default("borrador")
   notas_cliente       Varchar(500)?
   notas_revision      Varchar(500)?
   aprobado_por        BigInt?
   aprobado_en         DateTime(precision: 6)?
-  creado_en           DateTime(precision: 6) @default(now())
-  actualizado_en      DateTime(precision: 6) @default(now()) @onUpdate(now())
+  creado_en           DateTime(precision: 6)  @default(now())
+  actualizado_en      DateTime(precision: 6)  @default(now()) @onUpdate(now())
 
-  usuario   User @relation("DisenoPropietario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
-  variante  ProductVariant @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
-  opcion    PersonalizationOption @relation(fields: [id_opcion], references: [id_opcion], onDelete: Restrict)
-  aprobador User? @relation("DisenoAprobador", fields: [aprobado_por], references: [id_usuario], onDelete: Restrict)
+  usuario             User                    @relation("DisenoPropietario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  variante            ProductVariant          @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
+  opcion              PersonalizationOption   @relation(fields: [id_opcion], references: [id_opcion], onDelete: Restrict)
+  aprobador           User?                   @relation("DisenoAprobador", fields: [aprobado_por], references: [id_usuario], onDelete: Restrict)
 
   detalles_cotizacion QuoteDetail[]
-  detalles_pedido      OrderDetail[]
+  detalles_pedido     OrderDetail[]
 
   @@map("disenos_personalizados")
 }
@@ -258,12 +254,11 @@ model CustomDesign {
 // ==========================================
 // 5. COTIZACIONES
 // ==========================================
-
 model Quote {
-  id_cotizacion     BigInt   @id @default(autoincrement())
-  codigo_cotizacion Varchar(24) @unique
+  id_cotizacion     BigInt                           @id @default(autoincrement())
+  codigo_cotizacion Varchar(24)                      @unique
   id_usuario        BigInt
-  estado_cotizacion Varchar(20) @default("borrador")
+  estado_cotizacion Varchar(20)                      @default("borrador")
   valida_hasta      Date
   subtotal          Decimal(precision: 12, scale: 2) @default(0)
   descuento         Decimal(precision: 12, scale: 2) @default(0)
@@ -272,34 +267,34 @@ model Quote {
   total             Decimal(precision: 12, scale: 2) @default(0)
   observaciones     Varchar(600)?
   creado_por        BigInt
-  creado_en         DateTime(precision: 6) @default(now())
-  actualizado_en    DateTime(precision: 6) @default(now()) @onUpdate(now())
+  creado_en         DateTime(precision: 6)           @default(now())
+  actualizado_en    DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  usuario User @relation("CotizacionCliente", fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
-  creador User @relation("CotizacionCreador", fields: [creado_por], references: [id_usuario], onDelete: Restrict)
+  usuario           User                             @relation("CotizacionCliente", fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  creador           User                             @relation("CotizacionCreador", fields: [creado_por], references: [id_usuario], onDelete: Restrict)
 
-  detalles QuoteDetail[]
-  pedido   Order?
+  detalles          QuoteDetail[]
+  pedido            Order?
 
   @@map("cotizaciones")
 }
 
 model QuoteDetail {
-  id_detalle_cotizacion           BigInt   @id @default(autoincrement())
+  id_detalle_cotizacion           BigInt                           @id @default(autoincrement())
   id_cotizacion                   BigInt
   id_variante                     BigInt
   id_diseno                       BigInt?
-  cantidad                        Int      @default(1)
+  cantidad                        Int                              @default(1)
   precio_unitario_base            Decimal(precision: 12, scale: 2) @default(0)
   precio_unitario_personalizacion Decimal(precision: 12, scale: 2) @default(0)
   descuento_linea                 Decimal(precision: 12, scale: 2) @default(0)
   subtotal_linea                  Decimal(precision: 12, scale: 2) @default(0)
-  dias_produccion_estimados       Int2     @default(0)
-  creado_en                       DateTime(precision: 6) @default(now())
+  dias_produccion_estimados       Int2                             @default(0)
+  creado_en                       DateTime(precision: 6)           @default(now())
 
-  cotizacion Quote @relation(fields: [id_cotizacion], references: [id_cotizacion], onDelete: Cascade)
-  variante   ProductVariant @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
-  diseno     CustomDesign? @relation(fields: [id_diseno], references: [id_diseno], onDelete: Restrict)
+  cotizacion                      Quote                            @relation(fields: [id_cotizacion], references: [id_cotizacion], onDelete: Cascade)
+  variante                        ProductVariant                   @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
+  diseno                          CustomDesign?                    @relation(fields: [id_diseno], references: [id_diseno], onDelete: Restrict)
 
   @@map("detalles_cotizacion")
 }
@@ -307,28 +302,27 @@ model QuoteDetail {
 // ==========================================
 // 6. PEDIDOS
 // ==========================================
-
 model Order {
-  id_pedido      BigInt   @id @default(autoincrement())
-  codigo_pedido  Varchar(24) @unique
-  id_usuario     BigInt
-  id_direccion   BigInt
-  id_cotizacion  BigInt?  @unique
-  estado_pedido  Varchar(30) @default("recibido")
-  subtotal       Decimal(precision: 12, scale: 2) @default(0)
-  descuento      Decimal(precision: 12, scale: 2) @default(0)
-  impuesto       Decimal(precision: 12, scale: 2) @default(0)
-  costo_entrega  Decimal(precision: 12, scale: 2) @default(0)
-  total          Decimal(precision: 12, scale: 2) @default(0)
-  moneda         Char(3)  @default("DOP")
-  notas_cliente  Varchar(500)?
-  notas_internas Varchar(800)?
-  creado_en      DateTime(precision: 6) @default(now())
-  actualizado_en DateTime(precision: 6) @default(now()) @onUpdate(now())
+  id_pedido         BigInt                           @id @default(autoincrement())
+  codigo_pedido     Varchar(24)                      @unique
+  id_usuario        BigInt
+  id_direccion      BigInt
+  id_cotizacion     BigInt?                          @unique
+  estado_pedido     Varchar(30)                      @default("recibido")
+  subtotal          Decimal(precision: 12, scale: 2) @default(0)
+  descuento         Decimal(precision: 12, scale: 2) @default(0)
+  impuesto          Decimal(precision: 12, scale: 2) @default(0)
+  costo_entrega     Decimal(precision: 12, scale: 2) @default(0)
+  total             Decimal(precision: 12, scale: 2) @default(0)
+  moneda            Char(3)                          @default("DOP")
+  notas_cliente     Varchar(500)?
+  notas_internas    Varchar(800)?
+  creado_en         DateTime(precision: 6)           @default(now())
+  actualizado_en    DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  usuario    User @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
-  direccion  Address @relation(fields: [id_direccion], references: [id_direccion], onDelete: Restrict)
-  cotizacion Quote? @relation(fields: [id_cotizacion], references: [id_cotizacion], onDelete: Restrict)
+  usuario           User                             @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  direccion         Address                          @relation(fields: [id_direccion], references: [id_direccion], onDelete: Restrict)
+  cotizacion        Quote?                           @relation(fields: [id_cotizacion], references: [id_cotizacion], onDelete: Restrict)
 
   detalles          OrderDetail[]
   historial_estados OrderStatusHistory[]
@@ -340,40 +334,40 @@ model Order {
 }
 
 model OrderDetail {
-  id_detalle_pedido               BigInt   @id @default(autoincrement())
+  id_detalle_pedido               BigInt                           @id @default(autoincrement())
   id_pedido                       BigInt
   id_variante                     BigInt
   id_diseno                       BigInt?
   sku_snapshot                    Varchar(50)
   nombre_producto_snapshot        Varchar(120)
   variante_snapshot               Varchar(150)
-  cantidad                        Int      @default(1)
+  cantidad                        Int                              @default(1)
   precio_unitario_base            Decimal(precision: 12, scale: 2) @default(0)
   precio_unitario_personalizacion Decimal(precision: 12, scale: 2) @default(0)
   descuento_linea                 Decimal(precision: 12, scale: 2) @default(0)
   total_linea                     Decimal(precision: 12, scale: 2) @default(0)
-  especificacion_snapshot         Jsonb    @default(json`{}`)
-  creado_en                       DateTime(precision: 6) @default(now())
+  especificacion_snapshot         Jsonb                            @default(json`{}`)
+  creado_en                       DateTime(precision: 6)           @default(now())
 
-  pedido   Order @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
-  variante ProductVariant @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
-  diseno   CustomDesign? @relation(fields: [id_diseno], references: [id_diseno], onDelete: Restrict)
+  pedido                          Order                            @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
+  variante                        ProductVariant                   @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
+  diseno                          CustomDesign?                    @relation(fields: [id_diseno], references: [id_diseno], onDelete: Restrict)
 
   @@map("detalles_pedido")
 }
 
 model OrderStatusHistory {
-  id_historial    BigInt   @id @default(autoincrement())
+  id_historial    BigInt                 @id @default(autoincrement())
   id_pedido       BigInt
   estado_anterior Varchar(30)?
   estado_nuevo    Varchar(30)
   comentario      Varchar(400)?
-  visible_cliente Boolean  @default(true)
+  visible_cliente Boolean                @default(true)
   cambiado_por    BigInt
   cambiado_en     DateTime(precision: 6) @default(now())
 
-  pedido  Order @relation(fields: [id_pedido], references: [id_pedido], onDelete: Cascade)
-  usuario User @relation(fields: [cambiado_por], references: [id_usuario], onDelete: Restrict)
+  pedido          Order                  @relation(fields: [id_pedido], references: [id_pedido], onDelete: Cascade)
+  usuario         User                   @relation(fields: [cambiado_por], references: [id_usuario], onDelete: Restrict)
 
   @@map("historial_estados_pedido")
 }
@@ -381,48 +375,47 @@ model OrderStatusHistory {
 // ==========================================
 // 7. PAGOS Y ENTREGAS
 // ==========================================
-
 model Payment {
-  id_pago              BigInt   @id @default(autoincrement())
+  id_pago              BigInt                           @id @default(autoincrement())
   id_pedido            BigInt
   proveedor            Varchar(60)
-  referencia_proveedor Varchar(120)? @unique
+  referencia_proveedor Varchar(120)?                    @unique
   metodo_pago          Varchar(30)
   monto                Decimal(precision: 12, scale: 2)
-  moneda               Char(3) @default("DOP")
-  estado_pago          Varchar(20) @default("iniciado")
-  clave_idempotencia   Varchar(80) @unique
+  moneda               Char(3)                          @default("DOP")
+  estado_pago          Varchar(20)                      @default("iniciado")
+  clave_idempotencia   Varchar(80)                      @unique
   codigo_respuesta     Varchar(50)?
   motivo_fallo         Varchar(250)?
-  solicitado_en       DateTime(precision: 6) @default(now())
-  confirmado_en       DateTime(precision: 6)?
-  creado_en           DateTime(precision: 6) @default(now())
-  actualizado_en      DateTime(precision: 6) @default(now()) @onUpdate(now())
+  solicitado_en        DateTime(precision: 6)           @default(now())
+  confirmado_en        DateTime(precision: 6)?
+  creado_en            DateTime(precision: 6)           @default(now())
+  actualizado_en       DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  pedido Order @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
+  pedido               Order                            @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
 
   @@map("pagos")
 }
 
 model Delivery {
-  id_entrega         BigInt   @id @default(autoincrement())
+  id_entrega         BigInt                           @id @default(autoincrement())
   id_pedido          BigInt
   tipo_entrega       Varchar(25)
   empresa_mensajeria Varchar(100)?
-  codigo_rastreo     Varchar(100)? @unique
+  codigo_rastreo     Varchar(100)?                    @unique
   destinatario       Varchar(120)
   telefono_entrega   Varchar(20)
-  direccion_snapshot Jsonb    @default(json`{}`)
-  estado_entrega     Varchar(20) @default("pendiente")
+  direccion_snapshot Jsonb                            @default(json`{}`)
+  estado_entrega     Varchar(20)                      @default("pendiente")
   fecha_despacho     DateTime(precision: 6)?
   fecha_estimada     Date?
   fecha_entrega      DateTime(precision: 6)?
   costo_entrega      Decimal(precision: 12, scale: 2) @default(0)
   notas              Varchar(500)?
-  creado_en          DateTime(precision: 6) @default(now())
-  actualizado_en     DateTime(precision: 6) @default(now()) @onUpdate(now())
+  creado_en          DateTime(precision: 6)           @default(now())
+  actualizado_en     DateTime(precision: 6)           @default(now()) @onUpdate(now())
 
-  pedido Order @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
+  pedido             Order                            @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
 
   @@map("entregas")
 }
@@ -430,25 +423,24 @@ model Delivery {
 // ==========================================
 // 8. INVENTARIO
 // ==========================================
-
 model Inventory {
-  id_inventario      BigInt   @id @default(autoincrement())
-  id_variante        BigInt   @unique
-  cantidad_fisica    Int      @default(0)
-  cantidad_reservada Int      @default(0)
-  stock_minimo       Int      @default(0)
+  id_inventario      BigInt                 @id @default(autoincrement())
+  id_variante        BigInt                 @unique
+  cantidad_fisica    Int                    @default(0)
+  cantidad_reservada Int                    @default(0)
+  stock_minimo       Int                    @default(0)
   ubicacion          Varchar(80)?
   actualizado_en     DateTime(precision: 6) @default(now()) @onUpdate(now())
 
-  variante ProductVariant @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
+  variante           ProductVariant         @relation(fields: [id_variante], references: [id_variante], onDelete: Restrict)
 
-  movimientos InventoryMovement[]
+  movimientos        InventoryMovement[]
 
   @@map("inventarios")
 }
 
 model InventoryMovement {
-  id_movimiento           BigInt   @id @default(autoincrement())
+  id_movimiento           BigInt                 @id @default(autoincrement())
   id_inventario           BigInt
   tipo_movimiento         Varchar(20)
   cantidad                Int
@@ -459,8 +451,8 @@ model InventoryMovement {
   realizado_por           BigInt
   realizado_en            DateTime(precision: 6) @default(now())
 
-  inventario Inventory @relation(fields: [id_inventario], references: [id_inventario], onDelete: Restrict)
-  usuario    User @relation(fields: [realizado_por], references: [id_usuario], onDelete: Restrict)
+  inventario              Inventory              @relation(fields: [id_inventario], references: [id_inventario], onDelete: Restrict)
+  usuario                 User                   @relation(fields: [realizado_por], references: [id_usuario], onDelete: Restrict)
 
   @@map("movimientos_inventario")
 }
@@ -468,25 +460,24 @@ model InventoryMovement {
 // ==========================================
 // 9. NOTIFICACIONES
 // ==========================================
-
 model Notification {
-  id_notificacion BigInt   @id @default(autoincrement())
+  id_notificacion BigInt                  @id @default(autoincrement())
   id_usuario      BigInt
   id_pedido       BigInt?
   canal           Varchar(20)
   tipo_evento     Varchar(40)
   asunto          Varchar(150)
   contenido       String
-  estado_envio    Varchar(20) @default("pendiente")
-  intentos        Int2     @default(0)
+  estado_envio    Varchar(20)             @default("pendiente")
+  intentos        Int2                    @default(0)
   mensaje_error   Varchar(300)?
   programado_en   DateTime(precision: 6)?
   enviado_en      DateTime(precision: 6)?
   leido_en        DateTime(precision: 6)?
-  creado_en       DateTime(precision: 6) @default(now())
+  creado_en       DateTime(precision: 6)  @default(now())
 
-  usuario User @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
-  pedido  Order? @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
+  usuario         User                    @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  pedido          Order?                  @relation(fields: [id_pedido], references: [id_pedido], onDelete: Restrict)
 
   @@map("notificaciones")
 }
@@ -494,9 +485,8 @@ model Notification {
 // ==========================================
 // 10. AUDITORÍA
 // ==========================================
-
 model SystemAudit {
-  id_auditoria     BigInt   @id @default(autoincrement())
+  id_auditoria     BigInt                 @id @default(autoincrement())
   id_usuario       BigInt?
   accion           Varchar(60)
   entidad          Varchar(60)
@@ -507,7 +497,7 @@ model SystemAudit {
   agente_usuario   Varchar(300)?
   registrado_en    DateTime(precision: 6) @default(now())
 
-  usuario User? @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  usuario          User?                  @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
 
   @@map("auditoria_sistema")
 }
